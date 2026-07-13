@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow — Task Manager</title>
+<meta name="description" content="A premium task manager for people who like their tools quiet and their days organized.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Ambient background -->
+<div class="ambient-bg" aria-hidden="true">
+  <div class="glow glow--one"></div>
+  <div class="glow glow--two"></div>
+  <div class="particles" id="particles"></div>
+</div>
+
+<!-- Welcome / splash screen -->
+<div class="welcome-screen" id="welcomeScreen" role="dialog" aria-label="Welcome">
+  <div class="welcome-content">
+    <div class="welcome-ring">
+      <svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" class="welcome-ring__track"/>
+        <circle cx="60" cy="60" r="52" class="welcome-ring__fill"/>
+      </svg>
+      <div class="welcome-mark">F</div>
+    </div>
+    <h1 class="welcome-title">Flow</h1>
+    <p class="welcome-sub">Clarity for your day, one task at a time.</p>
+  </div>
+</div>
+
+<div class="app" id="app" aria-hidden="true">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">F</span>
+      <span class="brand__name">Flow</span>
+    </div>
+
+    <nav class="nav" aria-label="Task views">
+      <p class="nav__label">Views</p>
+      <ul class="nav__list" id="viewList">
+        <li><button class="nav__item is-active" data-view="all"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg><span>All Tasks</span><span class="nav__count" id="count-all">0</span></button></li>
+        <li><button class="nav__item" data-view="today"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18" stroke-linecap="round"/></svg><span>Today</span><span class="nav__count" id="count-today">0</span></button></li>
+        <li><button class="nav__item" data-view="week"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4" stroke-linecap="round"/><path d="M8 15h2M13 15h3" stroke-linecap="round"/></svg><span>This Week</span><span class="nav__count" id="count-week">0</span></button></li>
+        <li><button class="nav__item" data-view="active"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke-linecap="round"/></svg><span>Active</span><span class="nav__count" id="count-active">0</span></button></li>
+        <li><button class="nav__item" data-view="completed"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Completed</span><span class="nav__count" id="count-completed">0</span></button></li>
+        <li><button class="nav__item" data-view="overdue"><svg class="icon" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01" stroke-linecap="round"/><path d="M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span>Overdue</span><span class="nav__count" id="count-overdue">0</span></button></li>
+      </ul>
+
+      <p class="nav__label">Categories</p>
+      <ul class="nav__list" id="categoryList"></ul>
+      <button class="nav__add-category" id="addCategoryBtn">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+        <span>New category</span>
+      </button>
+    </nav>
+
+    <div class="sidebar__footer">
+      <button class="kbd-hint" id="shortcutsBtn" aria-label="Keyboard shortcuts">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h10" stroke-linecap="round"/></svg>
+        <span>Shortcuts</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="search" role="search">
+        <svg class="icon search__icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+        <input type="text" id="searchInput" class="search__input" placeholder="Search tasks…" aria-label="Search tasks">
+        <kbd class="search__kbd">/</kbd>
+      </div>
+
+      <div class="sort">
+        <label for="sortSelect" class="sr-only">Sort tasks</label>
+        <select id="sortSelect" class="sort__select">
+          <option value="recent">Recently Added</option>
+          <option value="oldest">Oldest First</option>
+          <option value="priority">Priority</option>
+          <option value="due">Due Date</option>
+          <option value="alpha">Alphabetical</option>
+        </select>
+      </div>
+
+      <button class="btn btn--primary" id="openAddModal">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+        <span>New Task</span>
+      </button>
+    </header>
+
+    <div class="view-heading">
+      <h1 id="viewTitle">All Tasks</h1>
+      <p id="viewSubtitle">Everything on your plate, in one place.</p>
+    </div>
+
+    <section class="task-list" id="taskList" aria-live="polite"></section>
+
+    <div class="empty-state" id="emptyState" hidden>
+      <svg viewBox="0 0 200 160" width="180" class="empty-illustration" aria-hidden="true">
+        <ellipse cx="100" cy="140" rx="70" ry="10" class="empty-illustration__shadow"/>
+        <rect x="45" y="35" width="110" height="85" rx="14" class="empty-illustration__card"/>
+        <path d="M65 60h70M65 78h50M65 96h30" class="empty-illustration__lines" stroke-linecap="round"/>
+        <circle cx="145" cy="45" r="16" class="empty-illustration__badge"/>
+        <path d="M138 45l5 5 9-10" class="empty-illustration__check" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h2 id="emptyTitle">Nothing here yet</h2>
+      <p id="emptySubtitle">Add your first task and watch this space come to life.</p>
+      <button class="btn btn--primary" id="emptyAddBtn">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+        <span>Add a task</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ============ DASHBOARD ============ -->
+  <aside class="dashboard" id="dashboard">
+    <button class="icon-btn dashboard-toggle" id="dashboardToggle" aria-label="Toggle dashboard">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <div class="dashboard__content">
+      <p class="dashboard__label">Overview</p>
+
+      <div class="focus-ring">
+        <svg viewBox="0 0 160 160" class="focus-ring__svg">
+          <circle cx="80" cy="80" r="68" class="focus-ring__track"/>
+          <circle cx="80" cy="80" r="68" class="focus-ring__fill" id="focusRingFill"/>
+        </svg>
+        <div class="focus-ring__center">
+          <span class="focus-ring__value" id="completionPercent">0</span><span class="focus-ring__pct">%</span>
+          <span class="focus-ring__caption">complete</span>
+        </div>
+        <div class="focus-ring__burst" id="focusBurst" aria-hidden="true"></div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-card__value" data-count="0" id="stat-total">0</span>
+          <span class="stat-card__label">Total Tasks</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__value" data-count="0" id="stat-completed">0</span>
+          <span class="stat-card__label">Completed</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__value" data-count="0" id="stat-pending">0</span>
+          <span class="stat-card__label">Pending</span>
+        </div>
+        <div class="stat-card stat-card--warn">
+          <span class="stat-card__value" data-count="0" id="stat-overdue">0</span>
+          <span class="stat-card__label">Overdue</span>
+        </div>
+      </div>
+
+      <p class="dashboard__label">Today</p>
+      <div class="today-card" id="todayCard">
+        <div class="today-card__row">
+          <span>Due today</span>
+          <strong id="stat-today">0</strong>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-bar__fill" id="todayProgressFill"></div>
+        </div>
+      </div>
+
+      <p class="dashboard__label">By Priority</p>
+      <div class="priority-breakdown" id="priorityBreakdown"></div>
+    </div>
+  </aside>
+
+  <!-- Floating Action Button (mobile) -->
+  <button class="fab" id="fabAdd" aria-label="Add new task">
+    <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<!-- ============ TASK MODAL ============ -->
+<div class="modal-overlay" id="taskModalOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal__header">
+      <h2 id="modalTitle">New Task</h2>
+      <button class="icon-btn" id="closeModalBtn" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <form id="taskForm" class="modal__body">
+      <input type="hidden" id="taskId">
+
+      <div class="field">
+        <label for="taskTitle">Title</label>
+        <input type="text" id="taskTitle" required maxlength="120" placeholder="e.g. Ship the quarterly report" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="taskDescription">Description</label>
+        <textarea id="taskDescription" rows="3" maxlength="500" placeholder="Add more detail (optional)"></textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="taskCategory">Category</label>
+          <select id="taskCategory"></select>
+        </div>
+        <div class="field">
+          <label for="taskPriority">Priority</label>
+          <select id="taskPriority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="urgent">Urgent</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="taskDueDate">Due date</label>
+        <input type="date" id="taskDueDate">
+      </div>
+
+      <div class="modal__footer">
+        <button type="button" class="btn btn--ghost" id="cancelModalBtn">Cancel</button>
+        <button type="submit" class="btn btn--primary" id="submitTaskBtn">
+          <span>Add Task</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ NEW CATEGORY MODAL ============ -->
+<div class="modal-overlay" id="categoryModalOverlay" hidden>
+  <div class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+    <div class="modal__header">
+      <h2 id="categoryModalTitle">New Category</h2>
+      <button class="icon-btn" id="closeCategoryModalBtn" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <form id="categoryForm" class="modal__body">
+      <div class="field">
+        <label for="categoryName">Name</label>
+        <input type="text" id="categoryName" required maxlength="24" placeholder="e.g. Travel" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Color</label>
+        <div class="color-swatches" id="colorSwatches" role="radiogroup" aria-label="Category color"></div>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn--ghost" id="cancelCategoryModalBtn">Cancel</button>
+        <button type="submit" class="btn btn--primary"><span>Create Category</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ CONFIRM DELETE DIALOG ============ -->
+<div class="modal-overlay" id="confirmOverlay" hidden>
+  <div class="modal modal--small confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-dialog__icon">
+      <svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01" stroke-linecap="round"/><path d="M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+    </div>
+    <h2 id="confirmTitle">Delete this task?</h2>
+    <p id="confirmBody">This can't be undone.</p>
+    <div class="modal__footer modal__footer--center">
+      <button type="button" class="btn btn--ghost" id="cancelConfirmBtn">Cancel</button>
+      <button type="button" class="btn btn--danger" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SHORTCUTS MODAL ============ -->
+<div class="modal-overlay" id="shortcutsOverlay" hidden>
+  <div class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+    <div class="modal__header">
+      <h2 id="shortcutsTitle">Keyboard Shortcuts</h2>
+      <button class="icon-btn" id="closeShortcutsBtn" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <ul class="shortcuts-list">
+        <li><span>New task</span><kbd>N</kbd></li>
+        <li><span>Focus search</span><kbd>/</kbd></li>
+        <li><span>Close dialog</span><kbd>Esc</kbd></li>
+        <li><span>Toggle sidebar</span><kbd>[</kbd></li>
+        <li><span>Toggle dashboard</span><kbd>]</kbd></li>
+        <li><span>Show shortcuts</span><kbd>?</kbd></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer" aria-live="assertive"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
